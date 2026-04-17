@@ -1,13 +1,14 @@
 ---
-title: "Overview - A2A Protocol"
-source: "https://a2a-protocol.org/latest/specification/"
+title: Overview - A2A Protocol
+source: https://a2a-protocol.org/latest/specification/
 author:
   - "[[The Linux Foundation]]"
 published:
 created: 2026-04-16
-description: "The official documentation for the Agent2Agent (A2A) protocol. The A2A protocol is an open standard that allows different AI agents to securely communicate, collaborate, and solve complex problems together."
+description: The official documentation for the Agent2Agent (A2A) protocol. The A2A protocol is an open standard that allows different AI agents to securely communicate, collaborate, and solve complex problems together.
 tags:
-  - "clippings"
+  - clippings
+  - specification
 ---
 ## Agent2Agent (A2A) Protocol Specification
 

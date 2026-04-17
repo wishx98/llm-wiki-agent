@@ -80,6 +80,10 @@ For Windows-first usage:
 
 Triggered by: *"ingest <file>"*
 
+Preferred explicit forms:
+- `ingest raw/specs/a2a.pdf mode=canonical-spec`
+- `ingest raw/articles/my-article.md mode=interpreted-source`
+
 1. Read the source document fully
 2. Read `wiki/index.md` and `wiki/overview.md` for current wiki context
 3. Write `wiki/sources/<slug>.md` (source page format below)
@@ -100,6 +104,37 @@ Use this mode when the source is a specification, PDF extraction, meeting transc
 - If a primitive is central enough to appear in the source summary, source structure map, or overview synthesis, create a concept page for it or explicitly explain why not
 - For long standards, include section-level notes that show what each major part of the document contributes
 - Prefer canonical terms from the source, but explain them in Chinese
+
+### Source Modes
+
+Choose the source mode before writing `wiki/sources/<slug>.md`.
+
+- Use `canonical-spec` mode for official specifications, standards, RFC-like documents, official API references, and other already-structured reference material
+- Use `interpreted-source` mode for blogs, articles, newsletters, essays, interviews, and other narrative or commentary-heavy material
+
+Resolve the mode in this order:
+1. An explicit user-supplied mode such as `mode=canonical-spec` or `mode=interpreted-source`
+2. Raw markdown frontmatter or tags
+3. Agent inference from path, title, document structure, content, or surrounding context
+
+For PDF, DOCX, and other non-markdown raw files that do not carry reusable frontmatter or tags, prefer an explicit command mode. If the user says `spec`, `specification`, `specification mode`, or `specification模式`, treat that as an explicit request for `canonical-spec`.
+
+If a raw markdown file already carries tags such as `spec`, `specification`, `standard`, or `rfc`, treat that as a strong signal to use `canonical-spec` mode.
+
+#### canonical-spec mode
+
+- The source page should act as a normalized mirror and navigation layer, not a heavy rewrite
+- Preserve the original section structure or an explicit section map
+- Add `spec` to the source page tags unless a more specific canonical tag already captures the same role
+- Add frontmatter, Chinese context, wikilinks, and cross-references to concepts/entities
+- Highlight protocol primitives, data objects, operations, states, extensions, and constraints
+- Avoid collapsing the document into only a short summary
+
+#### interpreted-source mode
+
+- The source page should emphasize explanation, synthesis, and extraction
+- Summarize arguments, claims, examples, and perspectives in Chinese
+- Convert the narrative into reusable concepts, entities, and contradictions
 
 ### Source Page Format
 

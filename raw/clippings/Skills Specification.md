@@ -1,12 +1,13 @@
 ---
-title: "Specification"
-source: "https://agentskills.io/specification"
+title: Specification
+source: https://agentskills.io/specification
 author:
 published:
 created: 2026-04-16
-description: "The complete format specification for Agent Skills."
+description: The complete format specification for Agent Skills.
 tags:
-  - "clippings"
+  - clippings
+  - specification
 ---
 ## Directory structure
 

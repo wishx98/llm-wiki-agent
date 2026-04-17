@@ -57,10 +57,12 @@ Use `[[PageName]]` wikilinks to link to other wiki pages.
 
 ### Writing Language
 
-- All generated wiki body text should be written in Simplified Chinese by default
+- `interpreted-source`, `entity`, `concept`, `overview`, and `synthesis` body text should be written in Simplified Chinese by default
+- `canonical-spec` source pages may preserve the original source language for the main body
+- In `canonical-spec` mode, any added navigation note or annotation should be thin and may be written in Chinese
 - Frontmatter fields may remain in English as defined by the schema
 - Preserve exact English for protocol names, field names, enum values, HTTP headers, URIs, filenames, and other canonical identifiers when needed
-- Page titles may keep the canonical source language, but the explanatory body text around them should still be Chinese
+- Page titles may keep the canonical source language
 
 ---
 
@@ -83,14 +85,18 @@ For Windows-first usage:
 
 Triggered by: *"ingest <file>"* or `/wiki-ingest`
 
+Preferred explicit forms:
+- `/wiki-ingest raw/specs/a2a.pdf mode=canonical-spec`
+- `/wiki-ingest raw/articles/my-article.md mode=interpreted-source`
+
 Steps (in order):
 1. Read the source document fully using the Read tool
 2. Read `wiki/index.md` and `wiki/overview.md` for current wiki context
 3. Write `wiki/sources/<slug>.md` — use the source page format below
 4. Update `wiki/index.md` — add entry under Sources section
 5. Update `wiki/overview.md` — revise synthesis if warranted
-6. Update/create entity pages for key people, companies, projects mentioned
-7. Update/create concept pages for key ideas and frameworks discussed
+6. Update/create entity pages when they add reusable cross-source value; in `canonical-spec` mode, still create a minimal seed set for stable named entities that the source should link to
+7. Update/create concept pages when they add reusable cross-source value; in `canonical-spec` mode, still create a minimal seed set for core reusable primitives that the source should link to
 8. Flag any contradictions with existing wiki content
 9. Append to `wiki/log.md`: `## [YYYY-MM-DD] ingest | <Title>`
 10. **Post-ingest validation** — check for broken `[[wikilinks]]`, verify all new pages are in `index.md`, print a change summary
@@ -100,13 +106,84 @@ Steps (in order):
 Use this mode when the source is a specification, PDF extraction, meeting transcript, book chapter, or any document with many sections.
 
 - First build a section map from the full source before writing any wiki page
-- Preserve every major section or section cluster in the source page instead of collapsing the document into only a short executive summary
+- In `canonical-spec` mode, use the section map to guide navigation and linking, but keep the original body and heading order intact
+- In `interpreted-source` mode, preserve every major section or section cluster in the source page instead of collapsing the document into only a short executive summary
 - Extract source-defined primitives before adjacent nouns: operations, objects, extensions, profiles, states, roles, constraints, security model, versioning model, and lifecycle model
-- If a primitive is central enough to appear in the source summary, source structure map, or overview synthesis, create a concept page for it or explicitly explain why not
-- For long standards, include section-level notes that show what each major part of the document contributes
-- Prefer canonical terms from the source, but explain them in Chinese
+- For `canonical-spec`, choose a narrow seed set of core concepts and stable entities before adding wikilinks back into the source page
+- If a primitive is central enough to matter across pages, create a concept page for it or explicitly explain why not
+- Do not force long standards into a rewritten summary page when `canonical-spec` mode is selected
+- Prefer canonical terms from the source
+
+### Source Modes
+
+Choose the source mode before writing `wiki/sources/<slug>.md`.
+
+- Use `canonical-spec` mode for official specifications, standards, RFC-like documents, official API references, and other already-structured reference material
+- Use `interpreted-source` mode for blogs, articles, newsletters, essays, interviews, and other narrative or commentary-heavy material
+
+Resolve the mode in this order:
+1. An explicit user-supplied mode such as `mode=canonical-spec` or `mode=interpreted-source`
+2. Raw markdown frontmatter or tags
+3. Agent inference from path, title, document structure, content, or surrounding context
+
+For PDF, DOCX, and other non-markdown raw files that do not carry reusable frontmatter or tags, prefer an explicit command mode. If the user says `spec`, `specification`, `specification mode`, or `specification模式`, treat that as an explicit request for `canonical-spec`.
+
+If a raw markdown file already carries tags such as `spec`, `specification`, `standard`, or `rfc`, treat that as a strong signal to use `canonical-spec` mode.
+
+#### canonical-spec mode
+
+- The source page should act as a minimally transformed mirror plus navigation layer
+- Preserve the original section structure, heading order, body text, lists, and tables as closely as practical
+- Do not translate, paraphrase, or replace the main body unless the user explicitly asks for a rewritten source page
+- Add `spec` to the source page tags unless a more specific canonical tag already captures the same role
+- Add frontmatter, normalized metadata, and sparse useful `[[wikilinks]]`
+- Limit additions to a thin navigation note, lightweight cross-references, and metadata normalization
+- If the raw file is already a clean clipped spec in markdown, treat that body as canonical and preserve it nearly verbatim
+- Do not generate `Summary`, `Key Claims`, `Section Notes`, or similar rewritten blocks by default
+- Even if this is the first source, create a minimal seed set of concept/entity pages for core reusable primitives and stable named entities so the source page has real wiki targets
+- Use the same extraction instincts as `interpreted-source` mode to decide what is important, but keep the set intentionally narrow
+- Do not create pages for every obvious noun
+
+#### interpreted-source mode
+
+- The source page should emphasize explanation, synthesis, and extraction
+- Summarize arguments, claims, examples, and perspectives in Chinese
+- Convert the narrative into reusable concepts, entities, and contradictions
 
 ### Source Page Format
+
+#### canonical-spec source page format
+
+Use this format for official specifications, standards, RFC-like documents, and official reference docs when the goal is to preserve the source rather than rewrite it.
+
+```markdown
+---
+title: "Source Title"
+type: source
+tags: [spec]
+date: YYYY-MM-DD
+source_file: raw/...
+---
+
+> Optional: a very short Chinese navigation note.
+> Keep it to 1-5 lines. Do not summarize the whole document here.
+
+<!-- Preserve the original source title, headings, body, lists, and ordering as closely as practical. -->
+## Original Source Title
+...original body with sparse useful wikilinks...
+```
+
+Rules:
+- Keep the original body language unless the user explicitly asks for translation or rewriting
+- Keep the source content order intact
+- Add `[[wikilinks]]` selectively on key terms, protocols, entities, and primitives; avoid link spam
+- Prefer linking to already-existing pages or to the seed concept/entity pages created in the same ingest
+- If the raw document already has useful frontmatter or metadata, normalize and merge it rather than discarding it
+- If you add any note above the body, keep it thin and clearly separate it from the canonical body
+
+#### interpreted-source page format
+
+Use this format for blogs, articles, commentary, interviews, notes, and other materials that benefit from synthesis.
 
 ```markdown
 ---
@@ -244,6 +321,7 @@ date: YYYY-MM-DD
 - If a new source introduces a distinct architecture, terminology system, extension family, or domain profile, represent it as a first-class knowledge cluster in `wiki/overview.md`
 - The overview should explain how the major clusters relate to one another, where they differ, and which parts are still thin or uncertain
 - Do not let one earlier source dominate the overview if later sources add a comparably important body of knowledge
+- In `canonical-spec` mode, do not rewrite `wiki/overview.md` unless the source genuinely changes corpus-level understanding
 
 ### Post-Ingest Quality Checks
 
@@ -251,7 +329,10 @@ date: YYYY-MM-DD
 - Long documents retain section-level coverage in the source page
 - New concept pages are reusable knowledge pages, not one-paragraph stubs
 - `wiki/overview.md` reflects the updated corpus structure rather than only appending notes
-- Body text is written in Chinese, while canonical English fields and identifiers are preserved where needed
+- In `canonical-spec` mode, the original body language, section order, and main content remain materially intact
+- In `canonical-spec` mode, added notes and links are thin and do not replace the source body
+- In `canonical-spec` mode, source wikilinks point to existing pages or to a minimal seed set of newly created concept/entity pages
+- In `interpreted-source` mode, body text is written in Chinese while canonical English identifiers are preserved where needed
 - If a potentially important concept is intentionally not materialized as a page, say why in the change summary
 
 ---
