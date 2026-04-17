@@ -2,9 +2,7 @@ Build the LLM Wiki knowledge graph.
 
 Usage: /wiki-graph
 
-First try running: python tools/build_graph.py --open
-
-If that fails (missing dependencies), build the graph manually:
+When an agent is available, do not use standalone scripts as the default path. Build the graph directly from the wiki:
 
 1. Use Grep to find all [[wikilinks]] across every file in wiki/
 2. Build a nodes list: one node per wiki page, with id=relative-path, label=title, type from frontmatter

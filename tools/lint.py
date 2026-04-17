@@ -5,8 +5,12 @@ from __future__ import annotations
 Lint the LLM Wiki for health issues.
 
 Usage:
-    python tools/lint.py
-    python tools/lint.py --save          # save lint report to wiki/lint-report.md
+    Windows / PowerShell:
+        .venv\\Scripts\\python.exe tools/lint.py
+        .venv\\Scripts\\python.exe tools/lint.py --save
+    macOS/Linux:
+        .venv/bin/python tools/lint.py
+        .venv/bin/python tools/lint.py --save
 
 Checks:
   - Orphan pages (no inbound wikilinks from other pages)
@@ -43,7 +47,7 @@ def call_llm(prompt: str, model_env: str, default_model: str, max_tokens: int = 
     try:
         from litellm import completion
     except ImportError:
-        print("Error: litellm not installed. Run: pip install litellm")
+        print("Error: litellm not installed. Install it in the repo-local .venv.")
         sys.exit(1)
         
     model = os.getenv(model_env, default_model)
@@ -322,7 +326,7 @@ Be specific — name the exact pages and claims involved.
 
     if missing_entities:
         report_lines.append("### Missing Entity Pages (mentioned 3+ times but no page)")
-        report_lines.append("> [!warning] Action Required\n> Run `python3 generate_missing_entities.py` to automatically materialize these missing hubs.")
+        report_lines.append("> [!warning] Action Required\n> Materialize these missing hubs with your repo-local `.venv` Python if you add an automation script for them.")
         for name in missing_entities:
             report_lines.append(f"- `[[{name}]]`")
         report_lines.append("")
@@ -337,11 +341,11 @@ Be specific — name the exact pages and claims involved.
 
     if not graph_data:
         report_lines.append("> [!tip]")
-        report_lines.append("> Graph-aware checks were skipped. Run `python tools/build_graph.py` first, then re-run lint.")
+        report_lines.append("> Graph-aware checks were skipped. Run `tools/build_graph.py` with the repo-local `.venv` Python first, then re-run lint.")
         report_lines.append("")
     elif not graph_data.get("nodes") or not graph_data.get("edges"):
         report_lines.append("> [!tip]")
-        report_lines.append("> Graph data is empty. Ingest sources and run `python tools/build_graph.py` to populate.")
+        report_lines.append("> Graph data is empty. Ingest sources and run `tools/build_graph.py` with the repo-local `.venv` Python to populate it.")
         report_lines.append("")
     else:
         # Hub stubs

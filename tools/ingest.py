@@ -3,9 +3,14 @@
 Ingest a source document into the LLM Wiki.
 
 Usage:
-    python tools/ingest.py <path-to-source>
-    python tools/ingest.py raw/articles/my-article.md
-    python tools/ingest.py --validate-only   # run validation on existing wiki
+    Windows / PowerShell:
+        .venv\\Scripts\\python.exe tools/ingest.py <path-to-source>
+        .venv\\Scripts\\python.exe tools/ingest.py raw/articles/my-article.md
+        .venv\\Scripts\\python.exe tools/ingest.py --validate-only
+    macOS/Linux:
+        .venv/bin/python tools/ingest.py <path-to-source>
+        .venv/bin/python tools/ingest.py raw/articles/my-article.md
+        .venv/bin/python tools/ingest.py --validate-only
 
 The LLM reads the source, extracts knowledge, and updates the wiki:
   - Creates wiki/sources/<slug>.md
@@ -46,7 +51,7 @@ def call_llm(prompt: str, max_tokens: int = 8192) -> str:
     try:
         from litellm import completion
     except ImportError:
-        print("Error: litellm not installed. Run: pip install litellm")
+        print("Error: litellm not installed. Install it in the repo-local .venv.")
         sys.exit(1)
         
     model = os.getenv("LLM_MODEL", "claude-3-5-sonnet-latest")
@@ -329,8 +334,9 @@ if __name__ == "__main__":
         sys.exit(0)
 
     if len(sys.argv) < 2:
-        print("Usage: python tools/ingest.py <path-to-source> [path2 ...] [dir1 ...]")
-        print("       python tools/ingest.py --validate-only")
+        print("Usage (Windows): .venv\\Scripts\\python.exe tools/ingest.py <path-to-source> [path2 ...] [dir1 ...]")
+        print("Usage (macOS/Linux): .venv/bin/python tools/ingest.py <path-to-source> [path2 ...] [dir1 ...]")
+        print("       Add --validate-only to run validation without ingesting new files.")
         sys.exit(1)
         
     paths_to_process = []

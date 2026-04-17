@@ -1,0 +1,35 @@
+# Local environments
+.venv/
+.obsidian/
+.claudian/
+
+# Python cache and tooling
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# Generated graph artifacts and caches
+graph/graph.json
+graph/graph.html
+graph/graph-report.md
+graph/.cache.json
+graph/.inferred_edges.jsonl
+
+# Local extraction / scratch files
+a2at_extracted.txt
+ingest_debug.txt
+tmp_*.txt
+
+# Automation logs
+automation-cron.log
+daemon.stdout.log
+daemon.stderr.log

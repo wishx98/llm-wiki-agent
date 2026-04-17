@@ -33,6 +33,20 @@ git clone https://github.com/SamurAIGPT/llm-wiki-agent.git
 cd llm-wiki-agent
 ```
 
+If you plan to run scripts in `tools/` directly, create a repo-local virtual environment and use it instead of a global Python:
+
+```powershell
+# Windows PowerShell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+```bash
+# macOS/Linux
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+```
+
 Open in your agent — no API key or Python setup needed:
 
 ```bash
@@ -214,8 +228,13 @@ The wiki is designed to be browsed seamlessly in [Obsidian](https://obsidian.md)
 ### Vault Symlink Pattern
 If you want to keep the LLM Wiki Agent repository separate from your main personal vault, use symlinks:
 1. Keep your working agent repository at e.g., `~/llm-wiki-agent`
-2. Create a symlink from your main Obsidian vault:
+2. Create a link from your main Obsidian vault:
+   ```powershell
+   # Windows PowerShell (junction)
+   New-Item -ItemType Junction -Path "$HOME\your-obsidian-vault\wiki" -Target "$HOME\llm-wiki-agent\wiki"
+   ```
    ```bash
+   # macOS/Linux
    ln -sfn ~/llm-wiki-agent/wiki ~/your-obsidian-vault/wiki
    ```
 3. Use the [Obsidian Web Clipper](https://obsidian.md/clipper) or write directly to `raw/` in the agent repo to queue items for ingestion.
@@ -230,7 +249,7 @@ If you want to keep the LLM Wiki Agent repository separate from your main person
 
 - Query answers are shown first — the agent then asks if you want to file them as synthesis pages. Your explorations compound just like ingested sources
 - The wiki is a git repo — version history for free
-- Standalone Python scripts in `tools/` work without a coding agent (require `ANTHROPIC_API_KEY`)
+- Standalone Python scripts in `tools/` work without a coding agent (some require `ANTHROPIC_API_KEY`); prefer `.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS/Linux
 
 ## Tech Stack
 

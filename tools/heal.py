@@ -7,7 +7,10 @@ comprehensive definition pages for them using the LLM.
 It resolves broken entity links by scanning existing contexts where the entity is referenced.
 
 Usage:
-    python tools/heal.py
+    Windows / PowerShell:
+        .venv\\Scripts\\python.exe tools/heal.py
+    macOS/Linux:
+        .venv/bin/python tools/heal.py
 """
 
 import os
@@ -17,7 +20,7 @@ from pathlib import Path
 try:
     from litellm import completion
 except ImportError:
-    print("Error: litellm not installed. Run: pip install litellm")
+    print("Error: litellm not installed. Install it in the repo-local .venv.")
     sys.exit(1)
 
 # Ensure tools can be imported

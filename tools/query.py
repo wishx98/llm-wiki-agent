@@ -3,9 +3,14 @@
 Query the LLM Wiki.
 
 Usage:
-    python tools/query.py "What are the main themes across all sources?"
-    python tools/query.py "How does ConceptA relate to ConceptB?" --save
-    python tools/query.py "Summarize everything about EntityName" --save synthesis/my-analysis.md
+    Windows / PowerShell:
+        .venv\\Scripts\\python.exe tools/query.py "What are the main themes across all sources?"
+        .venv\\Scripts\\python.exe tools/query.py "How does ConceptA relate to ConceptB?" --save
+        .venv\\Scripts\\python.exe tools/query.py "Summarize everything about EntityName" --save synthesis/my-analysis.md
+    macOS/Linux:
+        .venv/bin/python tools/query.py "What are the main themes across all sources?"
+        .venv/bin/python tools/query.py "How does ConceptA relate to ConceptB?" --save
+        .venv/bin/python tools/query.py "Summarize everything about EntityName" --save synthesis/my-analysis.md
 
 Flags:
     --save              Save the answer back into the wiki (prompts for filename)
@@ -42,7 +47,7 @@ def call_llm(prompt: str, model_env: str, default_model: str, max_tokens: int = 
     try:
         from litellm import completion
     except ImportError:
-        print("Error: litellm not installed. Run: pip install litellm")
+        print("Error: litellm not installed. Install it in the repo-local .venv.")
         sys.exit(1)
         
     model = os.getenv(model_env, default_model)
@@ -119,7 +124,7 @@ def query(question: str, save_path: str | None = None):
     # Step 1: Read index
     index_content = read_file(INDEX_FILE)
     if not index_content:
-        print("Wiki is empty. Ingest some sources first with: python tools/ingest.py <source>")
+        print("Wiki is empty. Ingest some sources first with the repo-local .venv Python and `tools/ingest.py <source>`.")
         sys.exit(1)
 
     # Step 2: Find relevant pages

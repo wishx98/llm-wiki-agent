@@ -3,9 +3,14 @@
 Build the knowledge graph from the wiki.
 
 Usage:
-    python tools/build_graph.py               # full rebuild
-    python tools/build_graph.py --no-infer    # skip semantic inference (faster)
-    python tools/build_graph.py --open        # open graph.html in browser after build
+    Windows / PowerShell:
+        .venv\\Scripts\\python.exe tools/build_graph.py
+        .venv\\Scripts\\python.exe tools/build_graph.py --no-infer
+        .venv\\Scripts\\python.exe tools/build_graph.py --open
+    macOS/Linux:
+        .venv/bin/python tools/build_graph.py
+        .venv/bin/python tools/build_graph.py --no-infer
+        .venv/bin/python tools/build_graph.py --open
 
 Outputs:
     graph/graph.json    — node/edge data (cached by SHA256)
@@ -34,7 +39,7 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    print("Warning: networkx not installed. Community detection disabled. Run: pip install networkx")
+    print("Warning: networkx not installed. Community detection disabled. Install it in the repo-local .venv.")
 
 REPO_ROOT = Path(__file__).parent.parent
 WIKI_DIR = REPO_ROOT / "wiki"
@@ -70,7 +75,7 @@ def call_llm(prompt: str, model_env: str, default_model: str, max_tokens: int = 
     try:
         from litellm import completion
     except ImportError:
-        print("Error: litellm not installed. Run: pip install litellm")
+        print("Error: litellm not installed. Install it in the repo-local .venv.")
         import sys
         sys.exit(1)
 

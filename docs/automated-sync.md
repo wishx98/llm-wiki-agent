@@ -4,6 +4,8 @@ Managing an LLM Wiki works best when it constantly reflects your background note
 
 This guide outlines a production-grade cron/launchd strategy for local Mac/Linux environments.
 
+If you are on Windows, use Task Scheduler plus PowerShell and invoke the repo-local virtual environment at `.venv\Scripts\python.exe` instead of a global Python.
+
 ## The Two-Step Architecture
 
 LLM Wiki Agent ingestion is a two-step process:
@@ -38,12 +40,12 @@ export GEMINI_API_KEY="AIzaSy..."  # or export OPENAI_API_KEY
 echo "[$DATE] Batch ingesting markdown files..." >> "$LOG_FILE"
 find raw/ -type l -name "*.md" -o -type f -name "*.md" | \
 while read file; do 
-    python3 tools/ingest.py "$file" >> "$LOG_FILE" 2>&1
+    ./.venv/bin/python tools/ingest.py "$file" >> "$LOG_FILE" 2>&1
 done
 
 # 3. Heal Graph Context (Auto-resolves broken semantic links)
 echo "[$DATE] Healing broken nodes..." >> "$LOG_FILE"
-python3 tools/heal.py >> "$LOG_FILE" 2>&1
+./.venv/bin/python tools/heal.py >> "$LOG_FILE" 2>&1
 
 echo "[$(date "+%Y-%m-%d %H:%M:%S")] Automated sync completed." >> "$LOG_FILE"
 echo "=====================================================" >> "$LOG_FILE"
@@ -95,6 +97,21 @@ Create a `.plist` file at `~/Library/LaunchAgents/com.personal-wiki-sync.plist`:
 Load the daemon:
 ```bash
 launchctl load ~/Library/LaunchAgents/com.personal-wiki-sync.plist
+```
+
+### Windows Variant
+
+For Windows, the same pattern maps cleanly to Task Scheduler plus a PowerShell script:
+
+```powershell
+$Repo = "$HOME\\projects\\active\\personal-wiki-lab"
+$Python = Join-Path $Repo ".venv\\Scripts\\python.exe"
+
+Get-ChildItem "$Repo\\raw" -Recurse -File -Filter *.md | ForEach-Object {
+    & $Python "$Repo\\tools\\ingest.py" $_.FullName
+}
+
+& $Python "$Repo\\tools\\heal.py"
 ```
 
 ### Self-Healing & Health Monitoring

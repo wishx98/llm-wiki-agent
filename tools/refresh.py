@@ -3,9 +3,14 @@
 Refresh stale source pages by re-ingesting from raw documents.
 
 Usage:
-    python tools/refresh.py                     # refresh only changed sources
-    python tools/refresh.py --force             # force re-ingest all sources
-    python tools/refresh.py --page sources/X    # refresh a specific page
+    Windows / PowerShell:
+        .venv\\Scripts\\python.exe tools/refresh.py
+        .venv\\Scripts\\python.exe tools/refresh.py --force
+        .venv\\Scripts\\python.exe tools/refresh.py --page sources/X
+    macOS/Linux:
+        .venv/bin/python tools/refresh.py
+        .venv/bin/python tools/refresh.py --force
+        .venv/bin/python tools/refresh.py --page sources/X
 
 Compares raw document hashes against stored hashes to detect changes.
 Re-ingests changed documents to update wiki/sources/ pages with accurate facts.
